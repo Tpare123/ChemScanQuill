@@ -1,0 +1,12 @@
+ChemScanQuill uses the following Apache-2.0 components. License texts are included in this directory.
+OCSRGlyph, Edison Scientific. https://github.com/EdisonScientific/glyph
+Weights https://huggingface.co/EdisonScientific/OCSRGlyph/blob/main/model.pth
+SHA256 6f966e0ea5bf2c5cf1ccd046c1523cb166acc76c556ad0745964f536735fb6be
+glyph_cpu.py implements a CPU adapter for the OCSR model, converting the stage names to timm 0.4.12, with the released character vocabulary. No training or Markush model code is needed.
+MolSight, hustvl. https://github.com/hustvl/MolSight
+Weights https://huggingface.co/Robert-zwr/MolSight/blob/main/stereo_grpo_10_2.pth
+SHA256 c7326b82735c60508c29f82bd4f1718522ab1390f55f241e1d1e3ff18ba4e6c9
+sight/model.py is modified to use the local EfficientViT implementation, eager execution and export logits. sight/decoding.py, sight/tokenizer.py and its vocabulary originate from the upstream repository.
+timm, Ross Wightman and contributors. EfficientViT by MIT Song Han Lab.
+https://github.com/huggingface/pytorch-image-models/blob/v1.0.22/timm/models/efficientvit_mit.py
+sight/efficient.py is adapted for the existing local timm layers, without the training registry and with local activation and feature index helpers.

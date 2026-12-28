@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CDXML BondLength="20" LabelFont="3" CaptionFont="3">
+    <fonttable id="1">
+        <font id="2" charset="utf-8" name="Arial" />
+        <font id="3" charset="utf-8" name="Times New Roman" />
+    </fonttable>
+    <colortable>
+        <color r="1" g="1" b="1" />
+        <color r="0" g="0" b="0" />
+        <color r="1" g="0" b="0" />
+        <color r="1" g="1" b="0" />
+        <color r="0" g="1" b="0" />
+        <color r="0" g="1" b="1" />
+        <color r="0" g="0" b="1" />
+        <color r="1" g="0" b="1" />
+        <color r="0.5" g="0.5" b="0.5" />
+    </colortable>
+    <page HeightPages="1" WidthPages="1" BoundingBox="0 0 175 157">
+        <fragment id="4">
+            <n id="5" p="42.000 96.596" />
+            <n id="6" p="56.928 82.804" />
+            <n id="7" Element="8" NumHydrogens="0" p="52.663 62.689">
+                <t p="52.663 62.689" LabelJustification="Left">
+                    <s font="3" size="10" face="96">O</s>
+                </t>
+            </n>
+            <n id="8" Element="8" NumHydrogens="0" p="75.411 89.125">
+                <t p="75.411 89.125" LabelJustification="Left">
+                    <s font="3" size="10" face="96">O</s>
+                </t>
+            </n>
+            <n id="9" p="90.337 75.332" />
+            <n id="10" p="86.073 55.793" />
+            <n id="11" p="101.000 42.000" />
+            <n id="12" p="119.483 48.321" />
+            <n id="13" p="123.748 67.861" />
+            <n id="14" p="108.820 81.655" />
+            <n id="15" p="113.085 101.193" />
+            <n id="16" Element="8" NumHydrogens="0" p="132.277 107.516">
+                <t p="132.277 107.516" LabelJustification="Left">
+                    <s font="3" size="10" face="96">O</s>
+                </t>
+            </n>
+            <n id="17" Element="8" NumHydrogens="1" p="98.868 114.987">
+                <t p="98.868 114.987" LabelJustification="Left">
+                    <s font="3" size="10" face="96">OH</s>
+                </t>
+            </n>
+            <b id="18" B="5" E="6" />
+            <b id="19" B="6" E="7" Order="2" />
+            <b id="20" B="6" E="8" />
+            <b id="21" B="8" E="9" />
+            <b id="22" B="9" E="10" Order="2" />
+            <b id="23" B="9" E="14" />
+            <b id="24" B="10" E="11" />
+            <b id="25" B="11" E="12" Order="2" />
+            <b id="26" B="12" E="13" />
+            <b id="27" B="13" E="14" Order="2" />
+            <b id="28" B="14" E="15" />
+            <b id="29" B="15" E="16" Order="2" />
+            <b id="30" B="15" E="17" />
+        </fragment>
+    </page>
+</CDXML>

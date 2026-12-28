@@ -1,0 +1,19 @@
+ChemScanQuill 组件说明
+
+MolScribe (Yujie Qian, MIT) https://github.com/thomas0809/MolScribe
+模型 https://huggingface.co/yujieq/MolScribe  MIT  swin_base_char_aux_1m.pth
+原权重 SHA256 6f0df56fa32b5ffc21f8c7f311ef333da522f590bf5622e966c6bcb1f2d9ea1d
+保留 encoder、decoder 和 args。推理版替换预处理，关闭训练检查点并去掉可视化依赖。许可见 runtime/molscribe/LICENSE。
+OpenNMT-py 2.2.0 简化初始化与 DecoderBase，仅依赖推理组件。SmilesPE、timm、OpenNMT 许可见 runtime/vendor 下各 dist-info。
+Python 3.12.10 见 runtime/LICENSE.txt。PyTorch、RDKit、OpenCV、EPAM Indigo、NumPy、Pillow 等依赖及许可见 runtime/libs 与 runtime/small 中各 dist-info。EPAM Indigo 1.49.0 使用 Apache 2.0，https://github.com/epam/indigo 。
+不附带 ChemDraw 或拾影。原创部分 MIT，第三方按各自许可分发。GitHub 图标来自 Octicons（MIT），见 licenses/Octicons.txt。Windows 程序未签名。
+
+0.6 新增 OCSRGlyph、MolSight-stereo 以及适配的 timm EfficientViT 推理代码。来源、改动、权重校验值及 Apache 2.0 许可文本见 runtime/quill/NOTICE.txt 和同目录的 LICENSE 文件。测试图片和评分数据不随软件发布。
+
+0.10 新增 PP-OCRv5 英文移动版识别权重（RapidOCR 转换，Apache 2.0）和 ONNX Runtime 1.32.0 CPU（MIT）。出处和许可文件见 runtime/ocr_cpu/NOTICE.txt 及其目录内文件。
+
+0.11 新增 PP-OCRv6 small 文字检测模型（Apache 2.0），详见 runtime/ocr_cpu/NOTICE.txt 和 MODEL_LICENSES.md。
+
+0.12 新增 MolGrapher 关键点检测权重及推理适配（MIT）。详见 runtime/grapher/NOTICE.txt 和 LICENSE.txt。
+
+0.13 增加 PP-OCRv6 small 文字识别权重，RapidOCR 转换，Apache 2.0。来源和校验值见 runtime/ocr_cpu/NOTICE.txt。

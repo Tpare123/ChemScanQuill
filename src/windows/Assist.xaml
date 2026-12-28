@@ -1,0 +1,43 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="AI 辅助识别  ·  ChemScanQuill" WindowStartupLocation="CenterOwner" Width="608" Height="574" MinWidth="480" MinHeight="390" ShowInTaskbar="False" Background="White" FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="#183445">
+<Window.Resources>
+<Style TargetType="Button">
+ <Setter Property="Background" Value="#EFF5F6"/><Setter Property="Foreground" Value="#214453"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="16,8"/>
+ <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Name="b" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="6" BorderThickness="1" BorderBrush="Transparent"><ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/></Border>
+ <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#00B49E"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.8"/></Trigger></ControlTemplate.Triggers>
+ </ControlTemplate></Setter.Value></Setter>
+</Style>
+<Style TargetType="TextBox"><Setter Property="Padding" Value="8,7"/><Setter Property="BorderBrush" Value="#B9CED3"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="MaxLength" Value="2048"/></Style>
+</Window.Resources>
+<DockPanel>
+<Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="#DAE6EA" Padding="24,14">
+<DockPanel><Button Name="enable" DockPanel.Dock="Right" Background="#00796C" Foreground="White" Content="启用 AI 辅助"/><Button IsCancel="True" DockPanel.Dock="Right" Content="取消" Margin="0,0,10,0"/><TextBlock Name="error" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center" Foreground="#A84D11" Margin="0,0,10,0"/></DockPanel></Border>
+<ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="26,20,26,14">
+<StackPanel>
+<StackPanel Orientation="Horizontal">
+<Path Stroke="#007D70" StrokeThickness="1.8" StrokeLineJoin="Round" Data="M2,10 L9,6 L16,10 L16,18 L9,22 L2,18 Z M19,1 L21,6 L26,8 L21,10 L19,15 L17,10 L12,8 L17,6 Z" Width="30" Height="26" VerticalAlignment="Center"/>
+<TextBlock Text="AI 辅助修正与成品核对" Margin="9,0,0,0" FontSize="21" FontWeight="SemiBold"/></StackPanel>
+<TextBlock Text="本地生成初稿，AI 对照原图提出修正。导出后再由 AI 逐项核对成品。" TextWrapping="Wrap" Foreground="#537181" Margin="0,7,0,16"/>
+<TextBlock Text="识别服务" FontWeight="SemiBold" Margin="0,0,0,7"/>
+<ComboBox Name="provider" AutomationProperties.Name="识别服务" Padding="8,7">
+<ComboBoxItem>Codex  ·  使用本机 CLI 登录</ComboBoxItem>
+<ComboBoxItem>DeepSeek Harness  ·  dsh headless</ComboBoxItem>
+<ComboBoxItem>Antigravity  ·  agy</ComboBoxItem>
+<ComboBoxItem>DeepSeek  ·  视觉 API</ComboBoxItem>
+<ComboBoxItem>OpenAI  ·  视觉 API</ComboBoxItem>
+<ComboBoxItem>自定义  ·  兼容 Chat Completions</ComboBoxItem>
+</ComboBox>
+<StackPanel Name="cliPanel" Margin="0,16,0,0">
+<TextBlock Text="本机命令行程序" FontWeight="SemiBold" Margin="0,0,0,7"/>
+<DockPanel><Button DockPanel.Dock="Right" Name="browse" Content="选择" Margin="8,0,0,0"/><TextBox Name="binary" IsReadOnly="True" AutomationProperties.Name="命令行路径"/></DockPanel>
+<DockPanel Margin="0,12,0,0"><Button Name="detect" DockPanel.Dock="Right" Padding="12,5" Content="重新检测"/><TextBlock Name="state" TextWrapping="Wrap" Foreground="#00796D" VerticalAlignment="Center"/></DockPanel>
+</StackPanel>
+<StackPanel Name="apiPanel" Visibility="Collapsed" Margin="0,13,0,0">
+<TextBlock Text="请求地址（完整 URL）" FontWeight="SemiBold" Margin="0,0,0,6"/>
+<TextBox Name="url" AutomationProperties.Name="请求地址"/>
+<Grid Margin="0,12,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<StackPanel><TextBlock Text="视觉模型" FontWeight="SemiBold" Margin="0,0,0,6"/><TextBox Name="model" AutomationProperties.Name="视觉模型"/></StackPanel>
+<StackPanel Grid.Column="2"><TextBlock Text="API 密钥（仅本次运行）" FontWeight="SemiBold" Margin="0,0,0,6"/><PasswordBox Name="key" MaxLength="4096" BorderBrush="#B9CED3" Padding="8,7" AutomationProperties.Name="API 密钥"/></StackPanel>
+</Grid></StackPanel>
+<TextBlock Name="hint" TextWrapping="Wrap" Margin="0,14,0,0" LineHeight="22" Foreground="#486577" FontSize="13"/>
+<Border Background="#EFF8F6" Padding="14,11" CornerRadius="7" Margin="0,15,0,0"><TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#185F59" LineHeight="21" Text="每张图最多请求两次，会发送原图、本地初稿和导出内容，可能消耗订阅额度或产生费用。未完成终审时不显示匹配度。取消勾选恢复纯本地模式。"/></Border>
+</StackPanel></ScrollViewer></DockPanel></Window>

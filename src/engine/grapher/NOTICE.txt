@@ -1,0 +1,7 @@
+MolGrapher keypoint detector, MIT. Copyright (c) 2023 International Business Machines.
+Source: https://github.com/DS4SD/MolGrapher
+Model: https://huggingface.co/ds4sd/MolGrapher/tree/7b0900a809d9b52987aa9cb9a8061751cc5d0fe1
+Original checkpoint SHA256: 54f67ea2e0bf2c91d472ca245f72cc3a0fa008f0a3ee2cfc54fde12a817f9b79
+For ChemScanQuill, the inference weights were repacked without training state.
+pointnet.py implements local CPU inference for spatial cross-checks.
+See LICENSE.txt. The graph classifier is not included.

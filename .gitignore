@@ -1,0 +1,7 @@
+/app/
+*.pyc
+__pycache__/
+*.zip
+.codex-backups/
+.vs/
+*.user

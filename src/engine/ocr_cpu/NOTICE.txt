@@ -1,0 +1,20 @@
+en5.onnx is en_PP-OCRv5_rec_mobile.onnx (unmodified, renamed).
+Model weights copyright Baidu and/or applicable PaddleOCR rights holders.
+ONNX conversion distributed by RapidAI / RapidOCR Authors.
+https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/en_PP-OCRv5_rec_mobile.onnx
+SHA256 c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8
+Apache-2.0, see apache.txt and MODEL_LICENSES.md.
+ONNX Runtime 1.32.0 CPU (Windows x64, Python 3.12), Microsoft Corporation.
+Runtime subset of Python wheel. MIT, see onnxruntime/LICENSE and ThirdPartyNotices.txt.
+
+det6.onnx is PP-OCRv6_det_small.onnx (unmodified, renamed).
+Copyright Baidu and/or applicable PaddleOCR rights holders. Distributed by RapidAI / RapidOCR Authors.
+https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
+SHA256 090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f
+Apache-2.0, see apache.txt and MODEL_LICENSES.md.
+
+small6.onnx is PP-OCRv6_rec_small.onnx (unmodified, renamed).
+Copyright Baidu and/or applicable PaddleOCR rights holders. Distributed by RapidAI / RapidOCR Authors.
+https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
+SHA256 6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884
+Apache-2.0, see apache.txt and MODEL_LICENSES.md.

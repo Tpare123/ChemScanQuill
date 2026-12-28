@@ -1,0 +1,17 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Title="存储位置  ·  ChemScanQuill" Width="668" Height="488" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="Microsoft YaHei UI" FontSize="14" Background="#F3F7F8" Foreground="#183445">
+<Window.Resources>
+<Style TargetType="Button"><Setter Property="Padding" Value="12,7"/><Setter Property="Margin" Value="7,0,0,0"/><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#BCD0D5"/><Setter Property="Cursor" Value="Hand"/></Style>
+<Style TargetType="TextBox"><Setter Property="Padding" Value="9,7"/><Setter Property="BorderBrush" Value="#D0E0E3"/><Setter Property="IsReadOnly" Value="True"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Foreground" Value="#25475B"/></Style>
+</Window.Resources>
+<DockPanel Margin="23,18">
+<DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0"><Button DockPanel.Dock="Right" Name="save" Content="保存位置" IsDefault="True" Foreground="White" Background="#007D70"/><Button DockPanel.Dock="Right" Content="取消" IsCancel="True"/><TextBlock Name="warning" Foreground="#A54615" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"/></DockPanel>
+<ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,6,0">
+<TextBlock FontSize="22" FontWeight="SemiBold" Text="存储位置"/>
+<TextBlock Margin="0,5,0,0" Foreground="#487082" Text="更改后从下一批开始使用，已有文件保留在原位置。" TextWrapping="Wrap"/>
+<TextBlock FontWeight="SemiBold" Text="识别结果" Margin="0,15,0,4"/><TextBlock FontSize="12" TextWrapping="Wrap" Foreground="#527180" Text="保留 CDXML、校对图片、报告和诊断记录，建议定期备份。" Margin="0,0,0,7"/>
+<DockPanel><Button Name="outputChoose" Content="更改" DockPanel.Dock="Right"/><Button Name="outputReset" Content="恢复默认" DockPanel.Dock="Right"/><TextBox Name="output" AutomationProperties.Name="识别结果"/></DockPanel>
+<TextBlock FontWeight="SemiBold" Text="临时处理" Margin="0,15,0,4"/><TextBlock FontSize="12" TextWrapping="Wrap" Foreground="#527180" Text="存放本批图片和缓存，任务结束时自动清理。请单独选择一个目录。" Margin="0,0,0,7"/>
+<DockPanel><Button Name="workChoose" Content="更改" DockPanel.Dock="Right"/><Button Name="workReset" Content="恢复默认" DockPanel.Dock="Right"/><TextBox Name="work" AutomationProperties.Name="临时处理"/></DockPanel>
+<TextBlock FontWeight="SemiBold" Text="程序配置" Margin="0,15,0,4"/><TextBlock FontSize="12" TextWrapping="Wrap" Foreground="#527180" Text="保存位置和 ChemDraw 设置。更新前请备份用户数据文件夹。" Margin="0,0,0,7"/>
+<DockPanel><TextBox Name="prefs" AutomationProperties.Name="程序配置"/></DockPanel>
+</StackPanel></ScrollViewer></DockPanel></Window>

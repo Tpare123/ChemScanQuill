@@ -1,0 +1,17 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Title="项目与更新  ·  ChemScanQuill" Width="570" Height="498" MinWidth="400" MinHeight="350" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="#F3F7F8" Foreground="#163648" FontFamily="Microsoft YaHei UI" FontSize="14">
+<Window.Resources>
+<Style TargetType="Button"><Setter Property="Padding" Value="11,7"/><Setter Property="Margin" Value="0,0,7,6"/><Setter Property="Background" Value="#FFFFFF"/><Setter Property="Foreground" Value="#145D61"/><Setter Property="BorderBrush" Value="#CCE0E3"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Name="b" Background="{TemplateBinding Background}" CornerRadius="6" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#00BCA2"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.77"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.45"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+</Window.Resources>
+<ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="24,21,17,10">
+<DockPanel><Image Name="logo" Width="56" Height="56" Margin="0,0,14,0"/><StackPanel><TextBlock FontFamily="Segoe UI" FontSize="25" FontWeight="Bold" Text="ChemScanQuill"/><TextBlock Foreground="#547083" Name="version" Margin="0,5,0,0"/></StackPanel></DockPanel>
+<WrapPanel Margin="0,16,0,7"><Button Name="author" Content="制作人  ·  Tpare123"/><Button Name="site" Content="个人网站"/><Button Name="license" Content="MIT 许可"/></WrapPanel>
+<Border CornerRadius="12" Background="White" Padding="17,14"><StackPanel>
+<TextBlock Text="版本更新" FontWeight="SemiBold" FontSize="17"/>
+<TextBlock TextWrapping="Wrap" Text="手动查询 GitHub 正式版，不上传图片，不自动安装。" Foreground="#526D7F" FontSize="13" Margin="0,4,0,10"/>
+<WrapPanel><Button Name="check" Background="#00796B" Foreground="White" BorderBrush="#00796B" Content="检查更新" IsDefault="True" Padding="18,9"/><Button Name="getRelease" Visibility="Collapsed"/><Button Name="history" Content="更新日志"/></WrapPanel>
+<TextBlock Name="status" Text="尚未检查" Margin="0,5,0,0" TextWrapping="Wrap" Foreground="#156B63"/>
+<TextBox Name="hash" IsReadOnly="True" FontSize="12" Background="Transparent" Foreground="#4A5D70" BorderThickness="0" TextWrapping="Wrap" Margin="0,5,0,0" Visibility="Collapsed"/>
+</StackPanel></Border>
+<TextBlock Text="GitHub 项目" Margin="0,14,0,8" FontWeight="SemiBold" FontSize="16"/>
+<WrapPanel><Button Name="repo" Content="Tpare123 / ChemScanQuill   ↗" ToolTip="打开仓库，可在 GitHub 上点 Star 收藏"/><Button Name="issues" Content="反馈问题"/><Button IsCancel="True" Content="关闭"/></WrapPanel>
+</StackPanel></ScrollViewer></Window>
