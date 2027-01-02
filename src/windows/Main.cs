@@ -206,7 +206,7 @@ public class MainApp{
    "请保留原始图片。校对图包含原图内容，分享结果时请留意文件范围。"},
   new[]{"AI 辅助识别","默认只使用本地模型。每次启动都需要重新选择是否启用 AI。",
    "连接一个视觉模型","点击右上角“AI 设置”。使用 Codex 时请先确认 CLI 的登录方式。DeepSeek Harness 和 Antigravity 需要配置支持读图的命令行程序。",
-   "确认图片允许外发","每张图最多请求两次。先发送原图和本地初稿，让 AI 提出修正，通过本地检查后再导出。服务可能保存记录并计费。",
+   "确认图片允许外发","每张图最多两轮校对，每轮可能多次计费。先发送原图和本地初稿，让 AI 提出修正，通过本地检查后再导出。服务可能保存记录并计费。",
    "看懂匹配度","导出后，AI 对照原图和实际成品评估匹配度与置信等级。点击卡片查看差异位置、原图与成品内容，以及初稿修改记录。终审失败时显示“未评估”。",
    "匹配度是 AI 估计值。请人工核对手性、箭头、电子和反应步骤。"}
  };
@@ -252,7 +252,8 @@ public class MainApp{
   }catch(Exception ex){guide=null;Info("暂时无法加载使用说明，请检查 Guide.xaml。"+ex.Message);}
  }
  class Provider {
-  public string kind,exe,node,url,model,key;
+  public string kind,exe,url,model,key;
+  public bool allowCharges;
   public int index;
   public string Title {get{return new[]{"Codex","DeepSeek Harness","Antigravity","DeepSeek API","OpenAI API","自定义 API"}[index];}}
  }
@@ -285,13 +286,25 @@ public class MainApp{
     }
    }catch(Exception){}
   }
-  string[] paths=n==0?new[]{@"node_modules\@openai\codex\bin\codex.js"}:
-    n==1?new[]{@"node_modules\@deepseek-ai\dsh\lib\bin.js"}:new string[0];
-  foreach(string rel in paths){
-   string js=FindOnPath(rel);
-   if(js!="")return js;
-   js=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"npm",rel);
-   if(File.Exists(js))return js;
+  if(n==1){
+   foreach(var hive in new[]{Registry.CurrentUser,Registry.LocalMachine}){
+    try{
+     using(var rootKey=hive.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall")){
+      if(rootKey==null)continue;
+      foreach(var key in rootKey.GetSubKeyNames())using(var item=rootKey.OpenSubKey(key)){
+       if(item==null||!String.Equals(item.GetValue("DisplayName") as string,"DeepSeek Harness",StringComparison.OrdinalIgnoreCase))continue;
+       string dir=item.GetValue("InstallLocation") as string;
+       if(String.IsNullOrEmpty(dir)||!Path.IsPathRooted(dir))continue;
+       string host=Path.Combine(dir,"DeepSeek Harness.exe");
+       if(File.Exists(host)&&File.Exists(Path.Combine(dir,@"resources\app.asar")))return host;
+      }
+     }
+    }catch(System.Security.SecurityException){}catch(UnauthorizedAccessException){}catch(IOException){}
+   }
+  }
+  if(n==2){
+   string cli=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"agy\bin\agy.exe");
+   if(File.Exists(cli))return cli;
   }
   var local=Path.Combine(home,".local","bin",name+".exe");
   return File.Exists(local)?local:"";
@@ -321,8 +334,8 @@ public class MainApp{
      bin.Text=ai.exe;bin.ToolTip=bin.Text;state.Text="沿用本次选择的程序";
     }
     hint.Text=new[]{
-     "使用 Codex CLI 自己的登录。要用订阅额度，请先在 CLI 用 ChatGPT 登录。若使用 API 登录，费用按 API 计算。",
-     "需要已配置的 dsh headless、视觉模型和 read_image 工具。网页版登录未必适用于 headless。若未配置，可改用 DeepSeek 视觉 API。",
+     "仅接受官方签名程序和可确认的 ChatGPT 登录。订阅用量耗尽后可能使用额外点数。",
+     "支持官方签名的 DeepSeek Harness 桌面安装和 dsh.exe。headless 可能使用 API 密钥并扣充值余额，不能以桌面登录判断。",
      "需要已登录的 agy CLI 和可读图的模型。只打开编辑器可能无法使用。权限不足时会回退本地。"
     }[n]+"  请核对程序路径。智能体可能保留使用记录。";
    }else{
@@ -345,10 +358,6 @@ public class MainApp{
    if(n<3){
     cfg.exe=bin.Text;
     if(!File.Exists(cfg.exe)){error.Text="请先安装或选择 CLI";return;}
-    if(cfg.exe.EndsWith(".js",StringComparison.OrdinalIgnoreCase)){
-     cfg.node=FindOnPath("node.exe");
-     if(cfg.node==""){error.Text="运行此 CLI 需要 Node.js";return;}
-    }
    }else{
     cfg.url=url.Text.Trim();cfg.key=pass.Password.Trim();cfg.model=model.Text.Trim();
     Uri end;
@@ -530,8 +539,14 @@ public class MainApp{
   if(list.Count==0){Info("请先添加结构式图片");return;}
   var selection=On("assist")?ai:null;
   if(selection!=null){
+   selection.allowCharges=false;
    string target=selection.kind=="api"?selection.model+"\n"+selection.url:selection.exe;
-   if(MessageBox.Show(w,"将 "+list.Count+" 张图交给 "+selection.Title+" 辅助识别，最多请求 "+(2*list.Count)+" 次，可能消耗额度或产生 API 费用。\n\n① 原图和本地初稿用于修正。\n② 原图和导出内容用于 AI 评估匹配度及差异。\n\n请确认以上内容允许外发。\n\n"+target,"确认 AI 辅助识别",MessageBoxButton.OKCancel,MessageBoxImage.Information,MessageBoxResult.Cancel)!=MessageBoxResult.OK)return;
+   if(MessageBox.Show(w,"将 "+list.Count+" 张图交给 "+selection.Title+" 辅助识别，最多启动 "+(2*list.Count)+" 轮校对。每轮可能包含多次模型调用及工具请求。\n\n① 原图和本地初稿用于修正。\n② 原图和导出内容用于 AI 评估匹配度及差异。\n\n请确认以上内容允许外发。\n\n"+target,"确认 AI 辅助识别",MessageBoxButton.OKCancel,MessageBoxImage.Information,MessageBoxResult.Cancel)!=MessageBoxResult.OK)return;
+   string cost=selection.kind=="codex"?"仅允许 ChatGPT 登录。无法保证订阅额度足够，可能消耗额外点数。":
+    selection.kind=="dsh"?"DeepSeek Harness 的 headless 可能使用 API 密钥，扣除充值余额。桌面登录不代表免费。":
+    selection.kind=="agy"?"无法确认 Antigravity 剩余额度和额外点数设置。":"此接口可能按量收费，本地地址也可能转发至付费服务。";
+   if(MessageBox.Show(w,selection.Title+"\n"+cost+"\n\n仅本批接受可能计费并继续吗？如只允许免费或订阅内额度，请选“否”，取消 AI 辅助后本地识别。","单批计费授权",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+   selection.allowCharges=true;
   }
   busy=true;cancel=false;string id=Guid.NewGuid().ToString("N");
   string temp=Path.Combine(scratch,"ChemScanQuill-"+id);bool created=false;
@@ -559,6 +574,7 @@ public class MainApp{
     aiJob=CreateJobObject(IntPtr.Zero,null);
     if(aiJob==IntPtr.Zero||!AssignProcessToJobObject(aiJob,proc.Handle)){EndWorker();throw new Exception("无法管理智能体进程，请关闭 AI 辅助后重试");}
     string settings=new JavaScriptSerializer().Serialize(selection);
+    selection.allowCharges=false;
     proc.StandardInput.WriteLine(Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(settings)));
     proc.StandardInput.Close();
    }
@@ -596,7 +612,8 @@ public class MainApp{
    Info(msg);
   }catch(Exception e){Info("处理异常  "+e.Message);}
   finally{
-   if(cancel)Info("已取消，本批已写入的文件仍保留");
+   if(selection!=null)selection.allowCharges=false;
+   if(cancel)Info("已取消，本批已写入的文件仍保留。已提交的请求请在原客户端核对。");
    EndWorker();if(proc!=null){proc.Dispose();proc=null;}
    try{if(created&&Directory.Exists(temp))Directory.Delete(temp,true);}catch{}
    busy=false;go.Content="确定并识别";

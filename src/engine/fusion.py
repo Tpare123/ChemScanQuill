@@ -151,7 +151,9 @@ class Review:
                 if sum(k in e for k in ('smiles','text','reverse'))!=1:raise ValueError()
                 good[idx]=e
             self.edits=good
-        except Exception as exc:self.error='初稿修正失败 · '+failure(exc)
+        except Exception as exc:
+            self.error='初稿修正失败 · '+failure(exc)
+            self.cfg.setdefault('_halt',failure(exc))
     def pick(self,j,local):
         edit=self.edits.get(j)
         if not edit:return local
@@ -219,7 +221,9 @@ class Review:
                 except Exception:preview=None
                 print('FINAL '+str(self.i),flush=True)
                 result.update(assessment(vision.predict(self.cfg,frame,'final',self.job,dict(mode=self.mode,files=parts),preview)))
-        except Exception as exc:result['error']='成品终审失败 · '+failure(exc)
+        except Exception as exc:
+            result['error']='成品终审失败 · '+failure(exc)
+            self.cfg.setdefault('_halt','终审未完成，请核对原服务')
         if result['score'] is None:
             title='AI 未评估 · 查看原因'
             lines=[title,result['error'],'请人工核对。未显示本地估算值。']

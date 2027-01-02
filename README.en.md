@@ -2,7 +2,7 @@
 
 # <img src="docs/example/logo.png" width="44" alt="ChemScanQuill logo"> ChemScanQuill · Chemical structure images to editable CDXML
 
-![Windows x64](https://img.shields.io/badge/Windows-x64-176174) ![Release](https://img.shields.io/badge/release-v0.17.0-00796b) [![MIT](https://img.shields.io/badge/license-MIT-355668)](LICENSE)
+![Windows x64](https://img.shields.io/badge/Windows-x64-176174) ![Release](https://img.shields.io/badge/release-v0.17.1-00796b) [![MIT](https://img.shields.io/badge/license-MIT-355668)](LICENSE)
 
 **Need to change one substituent in a structure from a paper?** Paste a screenshot, run local optical chemical structure recognition (OCSR) and open the resulting atoms and bonds in ChemDraw. ChemScanQuill is a Windows desktop tool for students and researchers preparing editable drafts from figures.
 
@@ -31,7 +31,7 @@ The example uses an RDKit-generated input and local CPU inference with AI assist
 4. Extract the entire package to a short writable path. Run `app/ChemScanQuill.exe`. Keep XAML files, the icon and runtime together. ChemDraw is separately licensed and needed only for editing with ChemDraw.
 
 ~~~powershell
-Get-FileHash .\ChemScanQuill-0.17.0-win-x64.zip -Algorithm SHA256
+Get-FileHash .\ChemScanQuill-0.17.1-win-x64.zip -Algorithm SHA256
 ~~~
 
 <a id="start"></a>
@@ -59,7 +59,9 @@ The interface is in Simplified Chinese.
 
 The local workflow does not submit recognition images. AI 设置 offers Codex, DeepSeek Harness or Antigravity CLI, plus OpenAI, DeepSeek and custom vision-capable Chat Completions endpoints. CLI tools need their own login and image permissions. An open desktop client does not guarantee subscription access. API billing can be separate. Not all provider and CLI combinations have been tested live.
 
-The app can issue two requests per image. First, AI suggests corrections based on the original and the local draft. Local checks constrain changes. Second, AI compares the original with the exported content read back from disk. Click the result to see locations, disagreements and uncertainty. Match and confidence are model estimates, not calibrated accuracy. 未评估 means no valid final score. If a service fails, available local or already exported results are retained.
+Only signed Windows executables from the expected publishers are supported. Bare npm scripts are not launched. Codex requires a verifiable ChatGPT login. The registered DeepSeek Harness desktop client can run headless, which may spend prepaid API credits. Antigravity needs the separate agy.exe. Image sharing and potential charges require separate confirmation for each batch. Declining is the default. Login does not guarantee free use. For a strict no-charge workflow leave AI off. Each pass may involve multiple model requests. On provider, authorization or compatibility failure the app stops further AI submissions and keeps local results. Check the client before retrying.
+
+The app can start two review passes per image. First, AI suggests corrections based on the original and the local draft. Local checks constrain changes. Second, AI compares the original with the exported content read back from disk. Click the result to see locations, disagreements and uncertainty. Match and confidence are model estimates, not calibrated accuracy. 未评估 means no valid final score. If a service fails, available local or already exported results are retained.
 
 Keep confidential material in local mode. Check the destination and permissions before sending. Third-party tools can retain their own logs. See [privacy](docs/PRIVACY.md).
 

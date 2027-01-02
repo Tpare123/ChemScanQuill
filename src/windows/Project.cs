@@ -11,8 +11,8 @@ using System.Windows.Controls;
 using System.Windows.Markup;
 using System.Diagnostics;
 
-[assembly:System.Reflection.AssemblyVersion("0.17.0.0")]
-[assembly:System.Reflection.AssemblyFileVersion("0.17.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.17.1.0")]
+[assembly:System.Reflection.AssemblyFileVersion("0.17.1.0")]
 
 internal static class Project {
  internal const string Repo="https://github.com/Tpare123/ChemScanQuill";

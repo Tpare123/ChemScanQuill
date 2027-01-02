@@ -2,7 +2,7 @@
 
 # <img src="docs/example/logo.png" width="44" alt="ChemScanQuill 图标"> ChemScanQuill · 化学结构式图片转可编辑 CDXML
 
-![Windows x64](https://img.shields.io/badge/Windows-x64-176174) ![版本](https://img.shields.io/badge/release-v0.17.0-00796b) [![MIT](https://img.shields.io/badge/license-MIT-355668)](LICENSE)
+![Windows x64](https://img.shields.io/badge/Windows-x64-176174) ![版本](https://img.shields.io/badge/release-v0.17.1-00796b) [![MIT](https://img.shields.io/badge/license-MIT-355668)](LICENSE)
 
 **从论文里截到一个分子，想在 ChemDraw 里改一个取代基？** 把截图粘贴进 ChemScanQuill，点“确定并识别”。程序在 Windows 本机把图片转成带有原子和键的 CDXML，安装了 ChemDraw 时可直接打开校对。适合需要反复整理文献结构式的学生和研究人员。
 
@@ -31,7 +31,7 @@
 4. 完整解压到较短的可写目录，双击 `app/ChemScanQuill.exe`。保留 XAML、图标和 runtime 的相对位置。ChemDraw 需自行安装并授权，未安装也可导出。
 
 ~~~powershell
-Get-FileHash .\ChemScanQuill-0.17.0-win-x64.zip -Algorithm SHA256
+Get-FileHash .\ChemScanQuill-0.17.1-win-x64.zip -Algorithm SHA256
 ~~~
 
 <a id="start"></a>
@@ -57,7 +57,9 @@ Get-FileHash .\ChemScanQuill-0.17.0-win-x64.zip -Algorithm SHA256
 
 默认不提交识别图片。需要 AI 时，在右上角选择 Codex、DeepSeek Harness 或 Antigravity 的本机命令行程序，也可使用支持图像的 OpenAI、DeepSeek 或兼容 Chat Completions 的接口。CLI 需要自己登录、支持读图且具备相应权限。打开桌面客户端不保证能用订阅，API 可能独立计费。不同模型与 CLI 版本兼容性有差异，未逐项联网验证。
 
-每张图最多发起两次应用请求。第一次让 AI 结合原图和本地初稿建议修正，程序检查后再导出。第二次让 AI 对照原图与成品回读结果，列出匹配度、置信等级、分歧和不确定区域。点卡片可看详情。匹配度是 AI 估计值，不能当作化学准确概率。未完成终审时显示“未评估”。服务故障时保留可用的本地或已导出结果。
+只接受通过 Windows 签名和发布者校验的官方 EXE，不直接运行 npm 脚本。Codex 还须通过 ChatGPT 登录检查。DeepSeek Harness 可使用已注册的桌面安装，其 headless 模式可能通过 API 扣除充值余额。Antigravity 需要独立的 agy.exe。每批分别确认图片外发和计费风险，默认拒绝。登录成功不保证免费。只接受订阅内用量时，请关闭 AI 辅助。每轮可能调用模型多次。遇到授权、兼容性、网络或计费错误时停止后续 AI 提交，保留本地识别。请在原客户端核对结果后再决定是否重试。
+
+每张图最多启动两轮校对。第一次让 AI 结合原图和本地初稿建议修正，程序检查后再导出。第二次让 AI 对照原图与成品回读结果，列出匹配度、置信等级、分歧和不确定区域。点卡片可看详情。匹配度是 AI 估计值，不能当作化学准确概率。未完成终审时显示“未评估”。服务故障时保留可用的本地或已导出结果。
 
 **未公开论文、受保密限制的图片请保持本地模式。** 使用 AI 前核对目标和发送权限。第三方工具可自行保留记录。详见[隐私说明](docs/PRIVACY.md)。
 

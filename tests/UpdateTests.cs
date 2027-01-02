@@ -16,16 +16,16 @@ class Test {
  }
  [STAThread] public static int Main(string[] args){
   try{
-   string json="{\"draft\":false,\"prerelease\":false,\"tag_name\":\"v0.17.0\",\"html_url\":\""+Project.Repo+"/releases/tag/v0.17.0\",\"assets\":[{\"name\":\"ChemScanQuill-0.17.0-win-x64.zip\",\"state\":\"uploaded\",\"size\":900,\"digest\":\"sha256:"+new string('a',64)+"\",\"browser_download_url\":\""+Project.Repo+"/releases/download/v0.17.0/ChemScanQuill-0.17.0-win-x64.zip\"}]}";
+   string json="{\"draft\":false,\"prerelease\":false,\"tag_name\":\"v0.17.1\",\"html_url\":\""+Project.Repo+"/releases/tag/v0.17.1\",\"assets\":[{\"name\":\"ChemScanQuill-0.17.1-win-x64.zip\",\"state\":\"uploaded\",\"size\":900,\"digest\":\"sha256:"+new string('a',64)+"\",\"browser_download_url\":\""+Project.Repo+"/releases/download/v0.17.1/ChemScanQuill-0.17.1-win-x64.zip\"}]}";
    var result=Project.Parse(json);
-   Require(result.Version==new Version(0,17,0));
+   Require(result.Version==new Version(0,17,1));
    Require(Project.Status(result.Version,result.Version).Contains("最新"));
    Require(Project.Status(new Version(0,16,0),result.Version).Contains("发现"));
    Invalid(json.Replace("false","true"));Invalid(json.Replace("github.com","example.org"));
-   Invalid(json.Replace("v0.17.0","v0.17.0-beta"));Invalid(json.Replace("sha256:","sha1:"));
+   Invalid(json.Replace("v0.17.1","v0.17.1-beta"));Invalid(json.Replace("sha256:","sha1:"));
    Invalid(json.Replace("x64","arm64"));Invalid("{}");
-   Require(Project.FromChecksum("v0.17.0",new string('a',64)+"  ChemScanQuill-0.17.0-win-x64.zip").Version==result.Version);
-   try{Project.FromChecksum("v0.17.1",new string('a',64)+"  ChemScanQuill-0.17.0-win-x64.zip");throw new Exception("stale checksum");}catch(InvalidDataException){}
+   Require(Project.FromChecksum("v0.17.1",new string('a',64)+"  ChemScanQuill-0.17.1-win-x64.zip").Version==result.Version);
+   try{Project.FromChecksum("v0.17.2",new string('a',64)+"  ChemScanQuill-0.17.1-win-x64.zip");throw new Exception("stale checksum");}catch(InvalidDataException){}
    var now=DateTime.UtcNow;Require(Project.Backoff(now,"120",null)==now.AddSeconds(120));
    if(args.Length>0 && args[0]=="live"){
     var v=Project.Check().GetAwaiter().GetResult();

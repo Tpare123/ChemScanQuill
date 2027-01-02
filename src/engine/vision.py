@@ -3,7 +3,7 @@ import base64,json,os,re,subprocess,tempfile,sys,ssl,http.client,urllib.parse
 from pathlib import Path
 import cv2,numpy as np
 
-class Unavailable(Exception):pass
+from client_guard import Unavailable,client,reason
 
 def instruction(stage,objects):
     rules=(
@@ -75,33 +75,11 @@ def api(cfg,data,prompt):
         conn.request('POST',url.path or '/',json.dumps(req).encode(),headers)
         resp=conn.getresponse()
         if resp.status!=200:
-            raise Unavailable({401:'密钥未通过验证',403:'无模型权限',429:'额度或请求频率受限',400:'接口拒绝请求，请检查视觉模型'}.get(resp.status,'接口返回 HTTP '+str(resp.status)))
+            raise Unavailable(reason(resp.read(16384),resp.status))
         msg=json.loads(resp.read(1024*1024))['choices'][0]['message']['content']
         if not isinstance(msg,str):raise ValueError()
         return decode(msg)
     finally:conn.close()
-
-def command(cfg,work):
-    exe=Path(cfg['exe'])
-    if not exe.is_absolute() or not exe.is_file():raise Unavailable('找不到智能体程序')
-    name=cfg['kind'];prefix=[str(exe)]
-    if exe.suffix.lower() in ('.js','.mjs'):
-        node=Path(cfg.get('node',''))
-        if not node.is_absolute() or not node.is_file():raise Unavailable('未检测到 Node.js')
-        prefix=[str(node),str(exe)]
-    elif exe.suffix.lower()!='.exe':raise Unavailable('请指定可执行程序')
-    if name=='codex':
-        helptext=subprocess.run(prefix+['exec','--help'],cwd=work,stdin=subprocess.DEVNULL,capture_output=True,
-                                timeout=10,creationflags=0x08000000 if os.name=='nt' else 0).stdout.decode(errors='ignore')
-        opts=['exec','--skip-git-repo-check','--sandbox','read-only','--ephemeral']
-        for flag in ('--ignore-user-config','--no-read-memories','--no-subagents'):
-            if flag in helptext:opts.append(flag)
-        if '--web-search' in helptext:opts+=['--web-search','disabled']
-        if '--effort' in helptext:opts+=['--effort','low']
-        return prefix+opts+['--image','drawing.png','--output-last-message','result.json','-']
-    if name=='dsh':return prefix+['headless','--permission-mode','read-only','--approval-policy','never','-']
-    if name=='agy':return prefix+['--mode','plan','--sandbox','--disable-slash-commands','-p']
-    raise Unavailable('未选择智能体')
 
 def cli(cfg,data,prompt,job):
     name=cfg['kind']
@@ -109,25 +87,22 @@ def cli(cfg,data,prompt,job):
         path=Path(root)
         (path/'drawing.png').write_bytes(data[0])
         if len(data)>1:(path/'output.png').write_bytes(data[1])
-        cmd=command(cfg,path)
-        if name=='codex' and len(data)>1:
-            cmd[-1:-1]=['--image','output.png']
-        if name!='codex':
-            files='./drawing.png'+(' and ./output.png' if len(data)>1 else '')
-            prompt=('Use only '+('read_image' if name=='dsh' else 'the image viewing tool')+
-                    ' to view '+files+' in this working directory. Do not access any other files. '
-                    'Return {} if image viewing is unavailable. '+prompt)
-        if name=='agy':
-            (path/'request.txt').write_text(prompt,encoding='utf8')
-            cmd.append('Follow the proofreading task in ./request.txt. Only read that instruction and its named images. No other actions. Return only JSON.')
-        # The CLI receives only per-image inputs in its own temporary folder.
-        result=subprocess.run(cmd,input=b'' if name=='agy' else prompt.encode(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,
-                        timeout=150,creationflags=0x08000000 if os.name=='nt' else 0,cwd=path)
+        with client(cfg,path) as (cmd,env):
+            if name=='codex' and len(data)>1:
+                cmd[-1:-1]=['--image','output.png']
+            if name!='codex':
+                files='./drawing.png'+(' and ./output.png' if len(data)>1 else '')
+                prompt=('Use only '+('read_image' if name=='dsh' else 'the image viewing tool')+
+                        ' to view '+files+' in this working directory. Do not access any other files. '
+                        'Return {} if image viewing is unavailable. '+prompt)
+            if name=='agy':
+                (path/'request.txt').write_text(prompt,encoding='utf8')
+                cmd.append('Follow the proofreading task in ./request.txt. Only read that instruction and its named images. No other actions. Return only JSON.')
+            # The CLI receives only per-image inputs in its own temporary folder.
+            result=subprocess.run(cmd,input=b'' if name=='agy' else prompt.encode(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+                            timeout=150,env=env,creationflags=0x08000000 if os.name=='nt' else 0,cwd=path)
         if result.returncode:
-            error=result.stderr[-4096:].lower()
-            if any(t in error for t in (b'login',b'authenticat',b'401',b'api key')):raise Unavailable('请检查登录或智能体密钥')
-            if b'429' in error or b'usage limit' in error:raise Unavailable('额度或请求频率受限')
-            raise Unavailable('智能体退出 '+str(result.returncode)+'，请检查版本和图像权限')
+            raise Unavailable(reason(result.stderr[-8192:]+result.stdout[-2048:]))
         if name=='codex':
             answer=path/'result.json'
             if not answer.is_file() or answer.is_symlink() or answer.stat().st_size>524288:raise ValueError()
@@ -136,11 +111,26 @@ def cli(cfg,data,prompt,job):
         return decode(raw)
 
 def predict(cfg,frame,stage,job,objects,preview=None):
+    if cfg.get('allowCharges') is not True:
+        raise Unavailable('本批未授权可能计费的请求，未发送图片')
+    if cfg.get('_halt'):raise Unavailable('本批已停止提交 · '+cfg['_halt'])
+    try:return submit(cfg,frame,stage,job,objects,preview)
+    except Exception as exc:
+        if isinstance(exc,Unavailable):message=str(exc)
+        elif isinstance(exc,(TimeoutError,subprocess.TimeoutExpired)):message='等待超时，请核对原客户端的执行记录'
+        elif isinstance(exc,(ConnectionError,ssl.SSLError,http.client.HTTPException)):message='网络或证书异常，提交结果未知'
+        elif isinstance(exc,OSError):message='连接或文件访问失败，请检查网络与程序路径'
+        else:message='返回格式不支持，未能核实结果'
+        cfg['_halt']=message
+        raise Unavailable(message+'。已停止本批后续 AI 请求，未自动重发') from None
+
+def submit(cfg,frame,stage,job,objects,preview):
     data=[png(frame)]
     if preview is not None:data.append(preview)
     prompt=instruction(stage,objects)
-    if cfg['kind']=='api':return api(cfg,data,prompt)
-    return cli(cfg,data,prompt,job)
+    obj=api(cfg,data,prompt) if cfg['kind']=='api' else cli(cfg,data,prompt,job)
+    if (stage=='revise' and not isinstance(obj.get('edits'),list)) or (stage=='final' and 'score' not in obj):raise Unavailable('未收到有效读图结果，请核对模型与图像工具')
+    return obj
 
 def settings():
     # One private anonymous pipe per run. No API key in job JSON or command line.

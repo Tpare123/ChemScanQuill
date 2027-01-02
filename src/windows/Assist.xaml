@@ -39,5 +39,5 @@
 <StackPanel Grid.Column="2"><TextBlock Text="API 密钥（仅本次运行）" FontWeight="SemiBold" Margin="0,0,0,6"/><PasswordBox Name="key" MaxLength="4096" BorderBrush="#B9CED3" Padding="8,7" AutomationProperties.Name="API 密钥"/></StackPanel>
 </Grid></StackPanel>
 <TextBlock Name="hint" TextWrapping="Wrap" Margin="0,14,0,0" LineHeight="22" Foreground="#486577" FontSize="13"/>
-<Border Background="#EFF8F6" Padding="14,11" CornerRadius="7" Margin="0,15,0,0"><TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#185F59" LineHeight="21" Text="每张图最多请求两次，会发送原图、本地初稿和导出内容，可能消耗订阅额度或产生费用。未完成终审时不显示匹配度。取消勾选恢复纯本地模式。"/></Border>
+<Border Background="#EFF8F6" Padding="14,11" CornerRadius="7" Margin="0,15,0,0"><TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#185F59" LineHeight="21" Text="每图最多两轮，每轮可能多次计费，会发送原图、本地初稿和导出内容，可能消耗订阅额度或产生费用。未完成终审时不显示匹配度。每批单独确认计费风险，默认拒绝。取消勾选恢复纯本地模式。"/></Border>
 </StackPanel></ScrollViewer></DockPanel></Window>
